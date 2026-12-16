@@ -562,6 +562,16 @@ setInterval(()=>{
     AU.next+=sd;AU.step++;
   }
 },30);
+function cha(t){const C=AU.C,out=C.createGain();out.gain.value=1.1;out.connect(AU.m);
+  const s=C.createBufferSource(),bf=C.createBiquadFilter(),g=C.createGain();s.buffer=AU.nb;bf.type='bandpass';bf.frequency.value=3200;bf.Q.value=1.2;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.9,t+.03);g.gain.linearRampToValueAtTime(.5,t+.11);g.gain.exponentialRampToValueAtTime(0.0001,t+.17);
+  s.connect(bf);bf.connect(g);g.connect(out);s.start(t);s.stop(t+.2);
+  const v=t+.12,d=.42,o=C.createOscillator(),vg=C.createGain(),lf=C.createOscillator(),lg=C.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(330,v);o.frequency.linearRampToValueAtTime(470,v+.07);o.frequency.exponentialRampToValueAtTime(300,v+d);
+  lf.frequency.value=7;lg.gain.value=9;lf.connect(lg);lg.connect(o.frequency);
+  vg.gain.setValueAtTime(0.0001,v);vg.gain.linearRampToValueAtTime(1,v+.03);vg.gain.setTargetAtTime(.7,v+.1,.1);vg.gain.exponentialRampToValueAtTime(0.0001,v+d);
+  o.connect(vg);[[1000,6,1],[1550,8,.7],[3100,10,.35]].forEach(([f,q,a])=>{const b=C.createBiquadFilter(),ga=C.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;ga.gain.value=a*2.2;vg.connect(b);b.connect(ga);ga.connect(out)});
+  o.start(v);lf.start(v);o.stop(v+d+.05);lf.stop(v+d+.05)}
 function fx(fn){if(AU.C&&AU.C.state==='running')fn(AU.C.currentTime)}
 const SFX={
  jump(){fx(t=>tone(330,t,.15,'p.25',AU.fx,.35,720))},
@@ -584,7 +594,7 @@ const SFX={
  firework(){fx(t=>{noise(t,.4,800,.35);tone(200,t,.3,'sine',AU.fx,.4,60)})},
  milestone(){fx(t=>[784,988,1175,1568,1175,1568].forEach((f,i)=>tone(f,t+i*.09,.16,'p.25',AU.fx,.28)))},
  win(){fx(t=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72],[1319,.84]].forEach(([f,d])=>tone(f,t+d,d>.8?.7:.14,'p.25',AU.fx,.3)))},
- oops(){fx(t=>[523,494,466,440].forEach((f,i)=>tone(f,t+i*.16,.18,'triangle',AU.fx,.6)))},
+ oops(){fx(t=>{cha(t);[523,494,466,440].forEach((f,i)=>tone(f,t+.62+i*.16,.18,'triangle',AU.fx,.6))})},
  chirp(){fx(t=>{tone(2200,t,.07,'sine',AU.fx,.35,3200);tone(2400,t+.1,.07,'sine',AU.fx,.35,3400)})},
  prout(){fx(t=>{const C=AU.C,o=C.createOscillator(),g=C.createGain(),f=C.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=500;o.frequency.setValueAtTime(110,t);for(let i=0;i<10;i++)o.frequency.setValueAtTime(i%2?70:105-i*3,t+i*.05);o.frequency.linearRampToValueAtTime(50,t+.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.9,t+.02);g.gain.setValueAtTime(.8,t+.45);g.gain.exponentialRampToValueAtTime(.0001,t+.65);o.connect(f);f.connect(g);g.connect(AU.fx);o.start(t);o.stop(t+.7)})},
  whistle(){fx(t=>{for(let i=0;i<8;i++)tone(i%2?2950:2550,t+i*.045,.05,'sine',AU.fx,.22)})},
@@ -680,7 +690,7 @@ function hurt(dir){
   P.hearts--;SFX.hurt();P.inv=110;P.vy=-4.5;P.vx=dir*2.2;shake=8;pop(P.x+P.w/2,P.y-8,pick(['Aïe !','Ouille !','Oups !']),'#ff8fa3');
   if(P.hearts<=0)oops();
 }
-function oops(){state='oops';oT=80;SFX.oops();P.vx=0;P.vy=-6;if(P.pw)endPower()}
+function oops(){state='oops';oT=80;SFX.oops();pop(P.x+P.w/2,P.y-30,'CHA !','#ff5a5a',1);P.vx=0;P.vy=-6;if(P.pw)endPower()}
 function respawn(at){P.x=at.x;P.y=at.y;P.vx=0;P.vy=0;P.inv=110;P.on=null;cam=Math.max(0,Math.min(P.x-BW*.4,lv.w*T-BW));camY=Math.max(0,Math.min(P.y-VV*.3,VH-VV))}
 const PDUR={etoile:540,plume:1200,bulle:1200,aimant:1200,parapluie:1200,ressort:1200,nuage:1200};
 function givePower(p){
