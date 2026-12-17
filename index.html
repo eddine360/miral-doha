@@ -976,7 +976,7 @@ function addNpcOld(a,k,from,runs){a.npc=a.npc||[];a.npcX=a.npcX||[];
 const NPCN={mouhcine:'Mouhcine',ilyass:'Ilyass',ayoub:'Ayoub',fatima:'Fatima',charaf:'Charaf'};
 function initNpc(L,d){L.npc=[];(d.npc||[]).forEach(n=>{const x=n.x*T,y=12*T,o={k:n.k,x0:n.x,run:n.run,x,y,t:0,cd:0,name:n.k[0].toUpperCase()+n.k.slice(1)};
   if(n.k==='mouhcine'){o.x=x-40;o.mode='wait';o.dir=1;o.vx=0;o.vy=0;o.oy=0;o.end=(n.x+n.run-1)*T}
-  if(n.k==='ilyass'){o.x=x+T;o.rings=[];o.hop=0;o.rt=60}
+  if(n.k==='ilyass'){o.x=x+T;o.hop=0;o.ft=0;o.fish=null;o.bite=0;o.yank=0}
   if(n.k==='ayoub'){o.x=x+T;o.fixed=0;o.out=0;o.sq=0;o.soot=0}
   if(n.k==='fatima'){o.x=x+T;o.gave=0;o.lid=0;o.lvy=0;o.lt=120}
   if(n.k==='charaf'){o.x=x+T;o.xa=x+T;o.xb=x+(n.run-2)*T;o.dir=1;o.wig='on';o.tilt=0;o.gave=0;o.shine=0;o.hop=0;
@@ -1012,10 +1012,16 @@ function hum(o){
   if(o.soot){bx.fillStyle='rgba(20,20,20,.7)';bx.beginPath();bx.arc(2,hy+.5,r*.9,0,7);bx.fill();bx.fillStyle='#fff';bx.fillRect(1.6,hy-1.2,1,1.2);bx.fillRect(3.8,hy-1.2,1,1.2)}
   let hand=null;if(o.armF!==undefined)hand=arm(o.armF,o.al||bh*.9,o.shirt);
   return {hy,hand,top}}
-function wigShape(x,y,s=1){const C=[[-5,1],[-2.5,1.5],[0,1.5],[2.5,1.5],[5,1],[-4,-2],[-1.3,-2.6],[1.3,-2.6],[4,-2],[-6,3.5],[6,3.5]];bx.fillStyle=INK;bx.beginPath();C.forEach(([a,b])=>{bx.moveTo(x+a*s+3*s,y+b*s);bx.arc(x+a*s,y+b*s,3*s,0,7)});bx.fill();bx.fillStyle='#8a5226';bx.beginPath();C.forEach(([a,b])=>{bx.moveTo(x+a*s+2.2*s,y+b*s);bx.arc(x+a*s,y+b*s,2.2*s,0,7)});bx.fill();bx.fillStyle='#b5773f';bx.fillRect(x-3*s,y-3.5*s,2*s,1.2*s);bx.fillRect(x+2*s,y-1*s,1.5*s,1)}
+function wigShape(x,y,s=1){bx.save();bx.translate(x,y);bx.scale(s,s);
+  const path=()=>{bx.beginPath();bx.moveTo(-6.6,4);bx.lineTo(-6.8,0);bx.bezierCurveTo(-6.8,-5.5,-1.5,-7,2.5,-6.4);bx.bezierCurveTo(7,-10.5,11.5,-6.5,9.4,-3.6);bx.bezierCurveTo(8.2,-2,6.4,-1.6,6.2,.6);bx.lineTo(3,-.2);bx.lineTo(-3.4,.4);bx.lineTo(-4.6,4);bx.closePath()};
+  path();bx.strokeStyle=INK;bx.lineWidth=2;bx.lineJoin='round';bx.stroke();bx.fillStyle='#6b3a1c';bx.fill();
+  bx.strokeStyle='#a4643a';bx.lineWidth=1;bx.beginPath();bx.moveTo(-5,-1.5);bx.quadraticCurveTo(-1,-5.5,4,-6.2);bx.moveTo(-5.5,1.5);bx.quadraticCurveTo(-3,-2,1,-3.2);bx.stroke();
+  bx.strokeStyle='#e0a96a';bx.lineWidth=1;bx.beginPath();bx.moveTo(4.5,-6.6);bx.quadraticCurveTo(7.5,-8.4,8.6,-5.4);bx.stroke();
+  bx.fillStyle='#fff';bx.fillRect(-2.5,-4.6,1.2,1.2);if(frameN%90<12){bx.fillRect(9.5,-8.5,1,3);bx.fillRect(8.5,-7.5,3,1)}
+  bx.restore()}
 const NLOOK={
   mouhcine:{lg:16,bh:14,r:5.5,bw:10,skin:'#c98d5e',hair:'brown',hc:'#3e2414',shirt:'#2b2b36',stripes:'#e8e8ee',pant:'#3a4a6b',stub:1},
-  ilyass:{lg:10,bh:10,r:4.6,bw:8,skin:'#d6a274',hair:'brown',hc:'#2e1c10',shirt:'#3f9a5a',pant:'#4a5f8c'},
+  ilyass:{lg:13,bh:12,r:5,bw:9,skin:'#d6a274',hair:'brown',hc:'#2e1c10',shirt:'#3f9a5a',pant:'#4a5f8c'},
   ayoub:{lg:13,bh:12,r:5,bw:9,skin:'#d09a6a',hair:'brown',hc:'#3a2414',shirt:'#e8833a',pant:'#3b4f7a'},
   fatima:{lg:10,bh:11,r:4.8,bw:8,skin:'#e0aa80',hair:'long',hc:'#4a2c17',shirt:'#c0392b',pant:'#c0392b',dress:1,apron:'#fff4e6',blush:1},
   charaf:{lg:12,bh:12,r:5,bw:9,skin:'#d8a476',hair:'bald',shirt:'#7d5bd0',pant:'#2f3a55'}};
@@ -1031,7 +1037,7 @@ function drawNpcOne(o,c0,party){const x=Math.round(o.x-c0),y=Math.round(o.y);if(
   if(party){const jy=-Math.abs(Math.sin((t+frameN)*.09))*6;bx.translate(x,y+jy);
     if(o.k==='gp'){bx.restore();drawGP({x:o.x-16,y:o.y+jy,dir:-1,stop:1,wave:30+Math.sin(frameN*.1)*10,t:0},c0);return}
     const look={...L0,armF:Math.PI*.95+Math.sin(frameN*.3+t)*.3,armB:Math.PI*1.05-Math.sin(frameN*.3+t)*.3,mouth:'o'};if(o.k==='charaf')look.shine=frameN;bx.scale(-1,1);const h=hum(look);
-    if(o.k==='charaf'){bx.save();bx.translate(0,h.hy-4.6);bx.rotate(.4);wigShape(0,0,.85);bx.restore()}
+    if(o.k==='charaf'){bx.save();bx.translate(0,h.hy-2);bx.rotate(.25);wigShape(0,0,.9);bx.restore()}
     if(o.k==='fatima'){bx.fillStyle='#ffd8a8';bx.fillRect(h.hand[0]-5,h.hand[1]-2,10,2);bx.fillStyle='#ff7ab6';bx.fillRect(h.hand[0]-3,h.hand[1]-5,3,3);bx.fillStyle='#c96b3a';bx.fillRect(h.hand[0]+1,h.hand[1]-5,3,3)}
     bx.restore();return}
   if(o.k==='mouhcine'){if(o.mode==='wait'||o.mode==='gone'){bx.restore();return}bx.globalAlpha=o.alpha==null?1:o.alpha;
@@ -1044,11 +1050,19 @@ function drawNpcOne(o,c0,party){const x=Math.round(o.x-c0),y=Math.round(o.y);if(
     if(o.mode==='flee'){bx.fillStyle=INK;bx.beginPath();bx.arc(-8,-22,7,0,7);bx.fill();bx.fillStyle='#d9b77a';bx.beginPath();bx.arc(-8,-22,6,0,7);bx.fill();bx.fillStyle=INK;bx.font='bold 8px sans-serif';bx.fillText('€',-11,-19)}
     bx.restore();bx.globalAlpha=1;return}
   if(o.k==='ilyass'){bx.translate(x,y);
-    bx.fillStyle=INK;bx.fillRect(-10,-46,3,46);bx.fillStyle='#7a8496';bx.fillRect(-9,-45,1,45);bx.fillStyle=INK;bx.fillRect(-13,-49,9,4);bx.fillStyle='#ffe9a8';bx.fillRect(-12,-48,7,2);
-    bx.translate(0,-o.hop);bx.rotate(-.12);const h=hum({...L0,walk:0,armF:Math.PI*.82,al:7,armB:-.2,eyes:o.hop>0?'open':'half',mouth:o.hop>0?'o':'line'});
-    if(!o.hop){const cxg=h.hand[0]+1.5,cyg=h.hand[1]-1;bx.fillStyle='#fff';bx.fillRect(cxg-1,cyg,4,1.2);bx.fillStyle=frameN%30<15?'#ff7a3a':'#ffb03a';bx.fillRect(cxg+3,cyg,1.2,1.2);o.cig=[cxg+4,cyg]}
+    bx.fillStyle=INK;bx.beginPath();bx.ellipse(24,-1,13,3.2,0,0,7);bx.fill();bx.fillStyle='#5fb8ff';bx.beginPath();bx.ellipse(24,-1.2,12,2.4,0,0,7);bx.fill();bx.fillStyle='rgba(255,255,255,.7)';bx.fillRect(16+Math.sin(frameN*.05)*2,-2,4,1);bx.fillRect(27-Math.sin(frameN*.05)*2,-1,3,1);
+    bx.fillStyle=INK;bx.fillRect(-7,-8,10,8);bx.fillStyle='#b07a4a';bx.fillRect(-6,-7,8,2);bx.fillRect(-5,-5,1,5);bx.fillRect(0,-5,1,5);
+    bx.fillStyle=INK;bx.fillRect(-12,-6,6,6);bx.fillStyle='#8fa3b8';bx.fillRect(-11,-5,4,5);
+    bx.translate(0,-o.hop);const yk=o.yank>0?Math.sin(o.yank/30*Math.PI):0;
+    const h=hum({...L0,walk:0,armF:Math.PI*(.62+yk*.18),al:9,armB:Math.PI*.5,eyes:o.hop>0?'open':o.bite?'open':'half',mouth:o.hop>0||o.bite?'o':'line'});
+    const hx=h.hand[0],hy2=h.hand[1],tx=hx+16-yk*6,ty=hy2-16-yk*10;bx.strokeStyle=INK;bx.lineWidth=2;bx.beginPath();bx.moveTo(hx-2,hy2+2);bx.lineTo(tx,ty);bx.stroke();bx.strokeStyle='#c98a4e';bx.lineWidth=1;bx.stroke();
+    const by=o.yank>0?-2-yk*28:(o.bite?(frameN%10<5?1:-1):-1)+Math.sin(frameN*.08)*.5;bx.strokeStyle='rgba(255,255,255,.9)';bx.lineWidth=.6;bx.beginPath();bx.moveTo(tx,ty);bx.lineTo(26,by+o.hop);bx.stroke();
+    bx.fillStyle='#ff4f4f';bx.fillRect(25,by-2+o.hop,3,2);bx.fillStyle='#fff';bx.fillRect(25,by+o.hop,3,1);
+    if(o.yank>0&&o.catch==='botte'){bx.fillStyle=INK;bx.fillRect(23,by+o.hop+1,6,7);bx.fillRect(23,by+o.hop+6,9,3);bx.fillStyle='#7a4a24';bx.fillRect(24,by+o.hop+2,4,5);bx.fillRect(24,by+o.hop+6,7,2)}
+    if(o.yank>0&&o.catch==='algue'){bx.fillStyle='#3fae7a';for(let i=0;i<3;i++)bx.fillRect(24+i*2,by+o.hop+1,1,6+i)}
     bx.restore();
-    o.rings.forEach(r=>{const rx=Math.round(r.x-c0),ry=Math.round(r.y);bx.strokeStyle=`rgba(225,230,238,${Math.min(1,r.t/20)*.9})`;bx.lineWidth=1.6;bx.beginPath();bx.ellipse(rx,ry,2+r.t*.08,1+r.t*.04,0,0,7);bx.stroke()});return}
+    if(o.fish){const f=o.fish,fx2=Math.round(f.x-c0),fy2=Math.round(f.y);bx.save();bx.translate(fx2,fy2);bx.rotate(Math.atan2(f.vy,f.vx));bx.fillStyle=INK;bx.fillRect(-5,-3,10,6);bx.fillRect(-8,-3,3,6);bx.fillStyle='#ff9f43';bx.fillRect(-4,-2,8,4);bx.fillRect(-7,-2,2,4);bx.fillStyle=INK;bx.fillRect(2,-1,1,1);bx.restore()}
+    return}
   if(o.k==='ayoub'){drawSUV(x-8,y,o);bx.translate(x+56,y);
     if(o.fixed){bx.scale(-1,1);hum({...L0,soot:o.soot>0,armF:Math.PI*.9+Math.sin(frameN*.3)*.3,armB:Math.PI*.6,mouth:'o'})}
     else if(o.out>0){bx.scale(-1,1);const h=hum({...L0,armF:Math.PI*.95,al:9,armB:-.2,eyes:'open'});bx.fillStyle='#ff9f43';bx.fillRect(h.hand[0]-1,h.hand[1]-4,2,2)}
@@ -1064,8 +1078,8 @@ function drawNpcOne(o,c0,party){const x=Math.round(o.x-c0),y=Math.round(o.y);if(
     bx.fillStyle='#c9a06a';bx.save();bx.translate(7+st*1.5,-18);bx.rotate(.5+st*.2);bx.fillRect(0,-1,10,1.6);bx.restore();
     bx.restore();return}
   if(o.k==='charaf'){bx.translate(x,y-o.hop);bx.scale(o.dir,1);const walk=o.stop?0:Math.sin(t*.25)*1.6;
-    const h=hum({...L0,walk,armF:o.wig==='on'?.4-walk*.12:Math.PI*.95,armB:o.wig==='on'?-.4+walk*.12:Math.PI*1.05,eyes:'open',mouth:o.wig==='on'?'smile':'o',shine:o.wig!=='on'?frameN:0});
-    if(o.wig==='on'){bx.save();bx.translate(0,h.hy-4.6);bx.rotate(o.tilt);wigShape(0,0,.85);bx.restore()}
+    const h=hum({...L0,walk,armF:o.wig==='on'?.4-walk*.12:Math.PI*.95,armB:o.wig==='on'?(o.pose>0?Math.PI*.9:-.4+walk*.12):Math.PI*1.05,eyes:'open',mouth:o.wig==='on'?'smile':'o',shine:o.wig!=='on'?frameN:0});
+    if(o.wig==='on'){bx.save();bx.translate(0,h.hy-2);bx.rotate(o.tilt);wigShape(0,0,.9);bx.restore()}
     bx.restore();if(o.wig==='fly'||o.wig==='wait'){bx.save();bx.translate(Math.round(o.wx-c0),Math.round(o.wy+Math.sin(frameN*.1)*2));bx.rotate(o.wig==='fly'?frameN*.3:Math.sin(frameN*.05)*.3);wigShape(0,0,1.2);bx.restore()}
     return}
   bx.restore()}
@@ -1094,11 +1108,15 @@ function updateNpc(){
     else if(o.mode==='sorry'){o.x+=o.dir*.9;o.alpha=Math.max(0,(o.alpha==null?1:o.alpha)-.008);if(o.alpha<=0)o.mode='gone'}
     return}
   if(o.k==='ilyass'){if(o.hop>0){o.hop=Math.max(0,o.hop+o.hv);o.hv+=.4}
-    if(--o.rt<=0&&o.cig&&lv.pl.filter(p=>p.sm).length+o.rings.length<3){o.rt=150;o.rings.push({x:o.x+o.cig[0],y:o.y+o.cig[1]-2,t:0,ty:o.y-38-Math.random()*40,dx:(Math.random()-.5)*.3})}
-    if(o.cig&&frameN%9===0)parts.push({x:o.x+o.cig[0],y:o.y+o.cig[1],vx:.1,vy:-.35,l:40,c:'#e6e9ee',g:0,s:1});
-    o.rings.forEach(r=>{r.t++;r.y-=.4;r.x+=r.dx;if(r.y<=r.ty){r.gone=1;lv.pl.push({k:'c',sm:1,x:r.x-16,y:r.y,bx:0,by:0,w:32,h:8,amp:0,t:0,dx:0,dy:0,life:420});burst(r.x,r.y,6,['#e6e9ee','#fff'],1)}});o.rings=o.rings.filter(r=>!r.gone);
-    if(play&&stompOn(o,8,o.y-30)){P.vy=-6.5;P.y=o.y-30-P.h;o.hop=.1;o.hv=-2.6;o.cd=200;SFX.cough();pop(o.x,o.y-44,pick(['Kh kh kh !','Wach mhboul ?!','Khlini nrta7 !']),'#fff',1)}
-    else if(play&&o.cd===0&&near(o,30)){o.cd=420;pop(o.x,o.y-40,pick(['Wa khlini nrta7…','Ghir chwiya…','Pause, pause !','Fin ghadia '+cur+' ?','Ana f l\'pause…']),'#e6e9ee',1)}
+    o.ft++;if(o.yank>0)o.yank--;
+    if(!o.bite&&!o.yank&&o.ft>220+Math.random()*80){o.bite=50;o.ft=0;if(o.x>cam-40&&o.x<cam+BW+40)pop(o.x+26,o.y-18,'!','#fff',1)}
+    if(o.bite>0&&--o.bite===0){o.yank=30;o.catch=pick(['rien','botte','poisson','algue','poisson']);SFX.popb();burst(o.x+26,o.y-2,8,['#5fb8ff','#fff'],1.4);
+      if(o.catch==='poisson')o.fish={x:o.x+26,y:o.y-4,vx:-.2+Math.random()*.4,vy:-4.2};
+      const vis=o.x>cam-40&&o.x<cam+BW+40;
+      if(vis)setTimeout(()=>{if(lv&&lv.npc&&lv.npc.includes(o))pop(o.x,o.y-46,pick({rien:['Walou !','Encore rien…','Lyoum makaynch l7ut…'],botte:['Encore une botte ?!','Chkoun li lah sebbat hna ?!'],algue:['Des algues… miam ?','Ghir l7chich !'],poisson:['Reviens ! Reviens !','Il s\'est échappé !','Wa rje3 a l7ut !']}[o.catch]),'#fff',1)},400)}
+    if(o.fish){const f=o.fish;f.x+=f.vx;f.y+=f.vy;f.vy+=.2;if(f.y>o.y-2&&f.vy>0){burst(f.x,o.y-2,8,['#5fb8ff','#fff'],1.4);SFX.popb();o.fish=null}}
+    if(play&&stompOn(o,8,o.y-35)){P.vy=-6.5;P.y=o.y-35-P.h;o.hop=.1;o.hv=-2.6;o.cd=200;o.bite=0;SFX.bump();pop(o.x,o.y-48,pick(['Chut ! Tu fais fuir les poissons !','Wach mhboul ?!','Aïe ! Mon poisson !']),'#fff',1)}
+    else if(play&&o.cd===0&&near(o,30)){o.cd=420;pop(o.x,o.y-46,pick(['Chut… ça mord ?','Ana sabr…','Aujourd\'hui c\'est le bon jour !','Wach 3ndek chi 7ut, '+cur+' ?','Le plus gros poisson, il est pour moi !']),'#bfeaff',1)}
     return}
   if(o.k==='ayoub'){if(o.out>0)o.out--;if(o.sq>0)o.sq*=.8;if(o.soot>0)o.soot--;
     if(o.fixed&&frameN%6===0)parts.push({x:o.x-10,y:o.y-6,vx:-.6,vy:-.3,l:30,c:o.fixed>0&&o.soot>200?'#333':'#c8cdd4',g:-.01,s:3});
@@ -1118,13 +1136,16 @@ function updateNpc(){
       else pop(o.x,o.y-40,pick(['Ajiw takloo !','Bismillah !','Tajine ghadi ytib !','Chwiya dyal l\'ma ?']),'#ffe9a8',1)}
     return}
   if(o.k==='charaf'){if(o.hop>0){o.hop=Math.max(0,o.hop+o.hv);o.hv+=.4}if(o.stop>0)o.stop--;
-    if(o.wig==='on'){if(!o.stop){o.x+=o.dir*.35;if(o.x>o.xb)o.dir=-1;if(o.x<o.xa)o.dir=1}}
+    if(o.wig==='on'){if(!o.stop){o.x+=o.dir*.35;if(o.x>o.xb)o.dir=-1;if(o.x<o.xa)o.dir=1}
+      if(o.t%280===140&&o.x>cam-30&&o.x<cam+BW+30){o.stop=70;o.pose=70;pop(o.x,o.y-48,pick(['Je suis trop beau !','Ana zwin bzaf !','Regardez-moi ces cheveux !','Beau gosse officiel !','Même le soleil est jaloux !','Miroir, miroir… c\'est moi !','Ce brushing, c\'est 3 heures !','Ana l\'beau gosse dyal l7ouma !']),'#ffe9a8',1)}
+      else if(play&&o.gave&&o.cd===0&&near(o,30)){o.cd=300;o.stop=70;o.pose=70;pop(o.x,o.y-48,pick(['Je suis trop beau !','Ana zwin bzaf !','Regardez-moi ces cheveux !','Beau gosse officiel !','Même le soleil est jaloux !','Miroir, miroir… c\'est moi !','Ce brushing, c\'est 3 heures !','Ana l\'beau gosse dyal l7ouma !']),'#ffe9a8',1)}}
+    if(o.pose>0)o.pose--;
     else{o.stop=1;if(o.t%90===0)pop(o.x,o.y-42,pick(['Cha3riiii !!','Rje3 hna !','Ma tchoufnich !']),'#fff',1)}
     const blow=()=>{o.wig='fly';o.wx=o.x;o.wy=o.y-36;o.ft=0;SFX.wind();pop(o.x,o.y-44,'Cha3riiii !!','#fff',1);for(let i=0;i<14;i++)parts.push({x:o.x-30+Math.random()*20,y:o.y-30-Math.random()*20,vx:3+Math.random()*2,vy:(Math.random()-.5)*.6,l:40,c:'#e6f3ff',g:0,s:2})};
     if(o.wig==='fly'){o.ft++;const k=Math.min(1,o.ft/90);o.wx=o.x+(o.wx0-o.x)*k;o.wy=(o.y-36)+(o.wy0-(o.y-36))*k-Math.sin(k*Math.PI)*40;if(k>=1)o.wig='wait'}
     if(o.wig==='wait'&&play&&Math.abs(P.x+P.w/2-o.wx)<12&&Math.abs(P.y+P.h/2-o.wy)<16){o.wig='carry';P.wig=1;SFX.appear();pop(o.wx,o.wy-12,'La perruque de Charaf !','#ffd23f')}
     if(o.wig==='carry'&&play&&near(o,22,44)){o.wig='on';P.wig=0;o.tilt=pick([-.5,.45,.6]);o.stop=160;o.cd=200;o.hop=.1;o.hv=-2.5;SFX.heart();
-      pop(o.x,o.y-48,pick(['Chokran a benti ! Ma chaf walou 7ad, hein ?','Zwin bhal zman !','Ah, ana l\'beau gosse !']),'#ffe9a8',1);
+      pop(o.x,o.y-48,pick(['Chokran a benti ! Ma chaf walou 7ad, hein ?','Je suis redevenu trop beau !','Zwin bhal zman !','Ah, ana l\'beau gosse !']),'#ffe9a8',1);
       if(!o.gave){o.gave=1;setTimeout(()=>{if(lv&&lv.npc&&lv.npc.includes(o)&&state==='play'){givePower('etoile');pop(P.x+P.w/2,P.y-34,'Cadeau de Charaf !','#ffd23f',1)}},800)}}
     if(o.wig==='on'&&play&&stompOn(o,8,o.y-34)){P.vy=-6.5;P.y=o.y-34-P.h;o.hop=.1;o.hv=-2;blow()}
     else if(o.wig==='on'&&play&&o.cd===0&&!o.gave&&near(o,54)){o.cd=99999;blow()}
